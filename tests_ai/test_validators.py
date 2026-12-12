@@ -86,3 +86,24 @@ def test_is_valid_email(email, expected):
 )
 def test_password_strength(pw, expected):
     assert validators.password_strength(pw) == expected
+
+
+# ============================================================
+# ӨӨРӨӨ НЭМСЭН (AI биш) — спецификаци тодорхойгүй кейсүүдэд
+# сонгосон тайлбарыг бэхжүүлэх тест (README-ийн шийдвэрийн хүснэгт)
+# ============================================================
+
+@pytest.mark.parametrize(
+    "email, expected",
+    [
+        # Заалт 4: домэйн нэр том/жижиг үсэг ялгадаггүй → TEST.COM ч test.com мөн
+        ("A@TEST.COM", False),
+        ("user@Test.Com", False),
+        # Заалт 4: зөвхөн яг test.com домэйн — дэд домэйн нь өөр домэйн
+        ("user@sub.test.com", True),
+        # Заалт 2-ын үсэгчилсэн утга: '@'-ийн дараа '.' байгаа тул True
+        ("a@.com", True),
+    ],
+)
+def test_is_valid_email_ambiguous(email, expected):
+    assert validators.is_valid_email(email) is expected
