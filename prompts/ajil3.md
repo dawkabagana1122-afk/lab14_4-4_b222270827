@@ -17,7 +17,20 @@ Call log:
 
 Шинэ хуудасны DOM:
 
-[demo-v2.html-ийн бүтэн текст]
+<!DOCTYPE html>
+<html lang="mn">
+<head><meta charset="utf-8"><title>Нэвтрэх — v2 (шинэчилсэн дизайн)</title></head>
+<body>
+  <header><h1>Тавтай морил</h1></header>
+  <main>
+    <form class="auth-form">
+      <div class="field"><input name="user_email" type="email" placeholder="И-мэйл хаяг"></div>
+      <div class="field"><input name="user_password" type="password" placeholder="Нууц үг"></div>
+      <button class="btn btn-primary" type="submit">Нэвтрэх</button>
+    </form>
+  </main>
+</body>
+</html>
 
 Эвдэрсэн `#loginBtn` локаторын оронд шинэ локатор санал болго (self-healing).
 Хэд хэдэн хувилбар өгч, тус бүрд нь итгэлцлийн түвшин (өндөр/дунд/бага) болон
