@@ -72,3 +72,21 @@ AI prompt-ын заалтыг дагаж хугацаа, мессежийн те
 - **B (зөвхөн код, docstring-гүй)** → [tests_ai_code_only/test_validators_code_only.py](tests_ai_code_only/test_validators_code_only.py), анхны код дээр **31 passed, 0 failed** — [results/pytest-ai-code-only.txt](results/pytest-ai-code-only.txt).
 
 Спецификацигүй үед AI кодыг үнэн гэж үзэж, түүний одоогийн үйлдлийг тест болгон хуулсан: `("@", True)`, `("user@test.com ", True)` гэх мэт алдаатай үр дүнг «зөв» гэж баталгаажуулсан тул нэг ч зөрүү илрээгүй. Спецификацийг өгөхөд л ижил AI 6 унасан тестээр 3 зөрүүг бүгдийг олсон. Лекц 14-ийн санаа: AI-ийн тест нь өгсөн оролтынхоо «үнэн»-ийг л шалгадаг — кодоос бичүүлсэн тест бол regression-ий хамгаалалт, харин алдаа илрүүлэх oracle нь спецификаци байх ёстой. (Засварын дараа B-ийн `("@", True)` тест унадаг нь мөн үүнийг харуулна; B нь `pyproject.toml`-ийн `testpaths`-д ороогүй.)
+
+## Ажил 3: Self-healing ба семантик локатор
+
+Тестүүд: [tests_pw/login.spec.ts](tests_pw/login.spec.ts). Prompt ба AI-ийн хариу: [prompts/ajil3.md](prompts/ajil3.md).
+
+| Төлөв | Команд | Үр дүн | Файл |
+|---|---|---|---|
+| id локатор, v1 | `npx playwright test` (зөвхөн starter-ийн тест байхад) | **1 passed** | [results/pw-v1.txt](results/pw-v1.txt) |
+| id локатор, v2 | `DEMO=demo-v2.html npx playwright test` | **1 failed** — `TimeoutError: locator.click: Timeout 10000ms exceeded.` (`waiting for locator('#loginBtn')`) | [results/pw-v2-broken.txt](results/pw-v2-broken.txt) |
+| AI-ийн self-healing, v2 | `npx playwright test -g self-healing` | **1 passed** | [results/pw-v2-healed.txt](results/pw-v2-healed.txt) |
+| Семантик, v1 | `npx playwright test -g семантик` | **1 passed** | [results/pw-semantic-v1.txt](results/pw-semantic-v1.txt) |
+| Семантик, v2 | `DEMO=demo-v2.html npx playwright test -g семантик` | **1 passed** | [results/pw-semantic-v2.txt](results/pw-semantic-v2.txt) |
+
+**Эвдрэлийн шалтгаан:** v2-т `<button id="loginBtn">` нь `<button class="btn btn-primary">` болж id алга болсон; товчны үүрэг (button) ба нэр («Нэвтрэх») хэвээр.
+
+**AI-ийн санал:** ChatGPT 4 локатор итгэлцлийн түвшинтэй санал болгосон (getByRole — өндөр, `form.auth-form button[type="submit"]` — өндөр, `button.btn.btn-primary` — дунд, `:text-is` — бага) ба эцэст нь getByRole-ийг сонгож, `data-testid` нэмүүлэхийг зөвлөсөн. getByRole нь семантик тесттэй давхцах тул self-healing тестэд DOM-д тулгуурласан хувилбар 3-ыг ашигласан.
+
+**Харьцуулалт.** Self-healing засвар нь тест аль хэдийн эвдэрсний ДАРАА шинэ DOM-ыг харж нөхдөг: AI-ийн `form.auth-form button[type="submit"]` v2 дээр ногоон боловч v2-ийн class нэр, бүтцэд уясан тул v1 дээр ажиллахгүй, дараагийн дизайны өөрчлөлтөд дахин эвдэрнэ. Семантик локатор `getByRole('button', { name: 'Нэвтрэх' })` нь хэрэглэгчид харагдах үүрэг ба нэрд тулгуурласан тул нэг тест өөрчлөлтгүйгээр v1, v2 хоёуланд ногоон гарсан. Self-healing нь семантик шинж тэмдэггүй (нэргүй icon товч, гуравдагч талын UI) эсвэл олон зуун хуучин id/CSS тесттэй төсөлд түр нөхөх арга болж дээр; шинээр бичих тестэд семантик локатор (шаардлагатай бол `data-testid`) дээр. Тиймээс «урьдчилан сэргийлэлт > эмчилгээ» гэдэгтэй санал нийлж байна: self-healing нь эвдрэлийн шинж тэмдгийг эмчилдэг ч, ямар локатороор «эдгээснийг» хүн шалгах ёстой — буруу элементэд «эдгэрвэл» тест ногоон боловч утгагүй болно.

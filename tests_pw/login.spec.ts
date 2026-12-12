@@ -14,5 +14,16 @@ test(`id локатор — ${DEMO}`, async ({ page }) => {
   await page.locator('#loginBtn').click();
 });
 
-// TODO Ажил 3: AI-ийн санал болгосон (self-healing) локатортой тест
-// TODO Ажил 3: getByRole('button', { name: 'Нэвтрэх' }) семантик локатортой тест
+// Ажил 3: self-healing — ChatGPT (GPT-6)-ийн v2 DOM-оос санал болгосон локатор
+// (хувилбар 3, итгэлцэл «Өндөр»: form.auth-form доторх submit товч).
+// v2-ийн DOM-д тулгуурласан засвар тул зөвхөн demo-v2.html дээр ажиллуулна.
+test('self-healing локатор (AI) — demo-v2.html', async ({ page }) => {
+  await page.goto(pageUrl('demo-v2.html'));
+  await page.locator('form.auth-form button[type="submit"]').click();
+});
+
+// Ажил 3: семантик локатор — role + accessible name; v1 ба v2 хоёуланд DEMO-оор
+test(`семантик локатор — ${DEMO}`, async ({ page }) => {
+  await page.goto(pageUrl(DEMO));
+  await page.getByRole('button', { name: 'Нэвтрэх' }).click();
+});
